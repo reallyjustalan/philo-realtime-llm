@@ -41,11 +41,14 @@ class ContinuityState:
     recent_pattern: str
     emotional_instruction: str
     event_log: list[str] = field(default_factory=list)
+    audience_context: str = "No audience speech remembered yet."
+    latest_audience_line: str | None = None
 
 
 class RollingMemory:
     def __init__(self, max_entries: int = 8) -> None:
         self._entries: deque[MemoryEntry] = deque(maxlen=max_entries)
+        self._audience_lines: deque[str] = deque(maxlen=5)
 
     def add(self, scene: str, mode: str, line: str) -> None:
         combined = f"{scene} {line}".lower()
@@ -83,6 +86,19 @@ class RollingMemory:
                 f"{index}. mode={entry.mode!r}; tags={tag_text}; scene={entry.scene!r}; line={entry.line!r}"
             )
         return "\n".join(lines)
+
+    def add_audience_utterance(self, text: str) -> None:
+        cleaned = " ".join(text.split()).strip()
+        if cleaned:
+            self._audience_lines.append(cleaned)
+
+    def render_audience(self) -> str:
+        if not self._audience_lines:
+            return "No audience speech remembered yet."
+        return "\n".join(
+            f"{index}. audience={line!r}"
+            for index, line in enumerate(self._audience_lines, start=1)
+        )
 
     def continuity_state(self) -> ContinuityState:
         if not self._entries:
@@ -139,6 +155,8 @@ class RollingMemory:
             recent_pattern=recent_pattern,
             emotional_instruction=emotional_instruction,
             event_log=event_log,
+            audience_context=self._build_audience_context(list(self._audience_lines)),
+            latest_audience_line=self._audience_lines[-1] if self._audience_lines else None,
         )
 
     @staticmethod
@@ -202,3 +220,12 @@ class RollingMemory:
                 event_bits.append("impact")
             events.append(f"{' | '.join(event_bits)} | {entry.scene}")
         return events
+
+    @staticmethod
+    def _build_audience_context(lines: list[str]) -> str:
+        if not lines:
+            return "No audience speech remembered yet."
+        recent = lines[-3:]
+        if len(recent) == 1:
+            return f"The audience most recently said: {recent[0]!r}."
+        return "Recent audience speech: " + " / ".join(repr(item) for item in recent)

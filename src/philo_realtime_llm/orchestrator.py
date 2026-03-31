@@ -8,12 +8,13 @@ import cv2
 from .camera import Camera
 from .config import Settings, load_settings
 from .memory import RollingMemory
+from .stt import MicrophoneListener
 from .tts import VibeVoiceSpeaker
 from .vision_llm import VisionLLMClient
 
 
 def _draw_overlay(frame, line: str, mode: str) -> None:
-    cv2.rectangle(frame, (16, 16), (frame.shape[1] - 16, 120), (0, 0, 0), -1)
+    cv2.rectangle(frame, (16, 16), (frame.shape[1] - 16, 150), (0, 0, 0), -1)
     cv2.putText(
         frame,
         f"Mode: {mode}",
@@ -44,12 +45,30 @@ async def _run_loop(settings: Settings) -> None:
     camera = Camera(settings)
     speaker = VibeVoiceSpeaker(settings)
     vision = VisionLLMClient(settings)
+    microphone: MicrophoneListener | None = None
     last_tick = 0.0
     latest_line = ""
     latest_mode = "idle"
+    latest_audience_line = ""
+
+    if settings.stt_enabled:
+        try:
+            microphone = MicrophoneListener(settings)
+            microphone.start()
+            print("[stt] microphone listener started")
+        except Exception as exc:
+            microphone = None
+            print(f"[stt] microphone unavailable: {exc}")
 
     try:
         while True:
+            if microphone is not None:
+                for transcript in microphone.poll_transcripts():
+                    memory.add_audience_utterance(transcript.text)
+                    latest_audience_line = transcript.text
+                    if settings.enable_scene_log:
+                        print(f"[audience] {transcript.text}")
+
             captured = camera.read()
             now = time.monotonic()
 
@@ -79,6 +98,17 @@ async def _run_loop(settings: Settings) -> None:
                 preview = captured.preview
                 if latest_line:
                     _draw_overlay(preview, latest_line, latest_mode)
+                if latest_audience_line:
+                    cv2.putText(
+                        preview,
+                        f"Heard: {latest_audience_line[:90]}",
+                        (28, 126),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.55,
+                        (180, 255, 180),
+                        2,
+                        cv2.LINE_AA,
+                    )
                 keep_going = camera.show(preview)
                 if not keep_going:
                     break
@@ -87,6 +117,8 @@ async def _run_loop(settings: Settings) -> None:
     finally:
         vision.close()
         speaker.close()
+        if microphone is not None:
+            microphone.close()
         camera.close()
 
 

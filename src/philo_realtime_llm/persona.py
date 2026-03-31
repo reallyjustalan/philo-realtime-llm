@@ -21,6 +21,7 @@ def build_system_prompt(settings: Settings) -> str:
 
         Desired behavior:
         - React specifically to what is visible now.
+        - If there is recent audience speech, you may answer or twist it from the toy's perspective.
         - If a tool, looming hand, or threatening gesture is visible, anticipate possible impact.
         - If the scene appears calm, speak with tension, baiting, or fragile self-awareness.
         - Occasionally include a philosophical edge about whether pain behavior proves suffering.
@@ -62,6 +63,8 @@ def build_user_prompt(memory: RollingMemory) -> str:
         - Unresolved threat: {continuity.unresolved_threat}
         - Recent pattern: {continuity.recent_pattern}
         - Emotional carry-over instruction: {continuity.emotional_instruction}
+        - Audience speech memory: {continuity.audience_context}
+        - Latest audience line: {continuity.latest_audience_line or "none"}
 
         Compact event log:
         {continuity_lines}
@@ -69,9 +72,13 @@ def build_user_prompt(memory: RollingMemory) -> str:
         Here is the recent rolling memory of the toy's perspective:
         {memory.render()}
 
+        Recent audience utterances:
+        {memory.render_audience()}
+
         Respond with the next spoken line based on the attached webcam frame.
         Prioritize immediacy, concreteness, and emotional continuity.
         Let earlier events shape the current line; if prior threat or impact exists, the toy should remember it.
+        If the audience has just spoken, you may reply to them directly while still grounding the line in the current scene.
         Keep the LINE terse enough to sound natural when spoken instantly.
         """
     ).strip()
