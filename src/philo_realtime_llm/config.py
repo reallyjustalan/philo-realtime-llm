@@ -18,6 +18,16 @@ class Settings:
     vision_model: str
     vision_api_base: str
     vision_reasoning_effort: str
+    stt_enabled: bool
+    stt_model: str
+    stt_language: str
+    stt_sample_rate: int
+    stt_channels: int
+    stt_block_duration_ms: int
+    stt_min_speech_seconds: float
+    stt_silence_seconds: float
+    stt_energy_threshold: float
+    microphone_input_device: str
     camera_index: int
     frame_width: int
     frame_jpeg_quality: int
@@ -46,6 +56,16 @@ def load_settings() -> Settings:
         vision_model=os.getenv("VISION_MODEL", "gpt-5-mini").strip(),
         vision_api_base=os.getenv("VISION_API_BASE", "https://api.openai.com/v1").rstrip("/"),
         vision_reasoning_effort=os.getenv("VISION_REASONING_EFFORT", "minimal").strip(),
+        stt_enabled=_as_bool(os.getenv("STT_ENABLED", "true"), True),
+        stt_model=os.getenv("STT_MODEL", "gpt-4o-mini-transcribe").strip(),
+        stt_language=os.getenv("STT_LANGUAGE", "").strip(),
+        stt_sample_rate=int(os.getenv("STT_SAMPLE_RATE", "16000")),
+        stt_channels=int(os.getenv("STT_CHANNELS", "1")),
+        stt_block_duration_ms=int(os.getenv("STT_BLOCK_DURATION_MS", "100")),
+        stt_min_speech_seconds=float(os.getenv("STT_MIN_SPEECH_SECONDS", "0.7")),
+        stt_silence_seconds=float(os.getenv("STT_SILENCE_SECONDS", "0.9")),
+        stt_energy_threshold=float(os.getenv("STT_ENERGY_THRESHOLD", "0.015")),
+        microphone_input_device=os.getenv("MICROPHONE_INPUT_DEVICE", "").strip(),
         camera_index=int(os.getenv("CAMERA_INDEX", "0")),
         frame_width=int(os.getenv("FRAME_WIDTH", "960")),
         frame_jpeg_quality=int(os.getenv("FRAME_JPEG_QUALITY", "80")),
