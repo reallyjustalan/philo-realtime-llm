@@ -56,6 +56,18 @@ From the `philo-realtime-llm` repo, but using the VibeVoice environment:
 ..\VibeVoice\.venv\Scripts\python.exe -m philo_realtime_llm.vibevoice_stream_service --model-path microsoft/VibeVoice-Realtime-0.5B --device cuda --port 3000 --voices-dir ..\VibeVoice\demo\voices\streaming_model
 ```
 
+Or use the helper launcher:
+
+```powershell
+.\scripts\start_vibevoice_windows.ps1
+```
+
+If your `VibeVoice` repo lives elsewhere:
+
+```powershell
+.\scripts\start_vibevoice_windows.ps1 -VibeVoiceRepo C:\path\to\VibeVoice
+```
+
 ## Start The App
 
 ```powershell

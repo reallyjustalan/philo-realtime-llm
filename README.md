@@ -86,6 +86,12 @@ For the Windows NVIDIA machine, there is also a helper launcher:
 .\scripts\start_vibevoice_windows.ps1
 ```
 
+If your `VibeVoice` checkout is not in the default relative location:
+
+```powershell
+.\scripts\start_vibevoice_windows.ps1 -VibeVoiceRepo C:\path\to\VibeVoice
+```
+
 ## Environment
 
 ```env
