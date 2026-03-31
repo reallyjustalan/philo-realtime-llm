@@ -1,0 +1,30 @@
+[project]
+name = "philo-realtime-llm"
+version = "0.1.0"
+description = "Realtime webcam to vision-LLM to TTS pipeline for a philosophy installation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "httpx>=0.27.0",
+    "openai>=1.108.1",
+    "opencv-python>=4.10.0.84",
+    "python-dotenv>=1.0.1",
+    "sounddevice>=0.5.1",
+    "uvicorn>=0.30.0",
+    "websockets>=15.0.1",
+]
+
+[project.scripts]
+philo-realtime-llm = "philo_realtime_llm.__main__:main"
+philo-vibevoice-service = "philo_realtime_llm.vibevoice_stream_service:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

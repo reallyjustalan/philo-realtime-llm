@@ -1,0 +1,68 @@
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+from dotenv import load_dotenv
+
+
+def _as_bool(value: str, default: bool) -> bool:
+    if not value:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+@dataclass(slots=True)
+class Settings:
+    vision_api_key: str
+    vision_model: str
+    vision_api_base: str
+    vision_reasoning_effort: str
+    camera_index: int
+    frame_width: int
+    frame_jpeg_quality: int
+    frame_interval_seconds: float
+    request_timeout_seconds: float
+    max_script_chars: int
+    stream_min_chars: int
+    stream_chunk_soft_limit: int
+    show_preview: bool
+    window_name: str
+    persona_name: str
+    persona_style: str
+    enable_scene_log: bool
+    vibevoice_ws_base: str
+    vibevoice_voice: str
+    vibevoice_cfg: float
+    vibevoice_steps: int
+    vibevoice_sample_rate: int
+    audio_output_device: str
+
+
+def load_settings() -> Settings:
+    load_dotenv()
+    return Settings(
+        vision_api_key=os.getenv("VISION_API_KEY", "").strip(),
+        vision_model=os.getenv("VISION_MODEL", "gpt-5-mini").strip(),
+        vision_api_base=os.getenv("VISION_API_BASE", "https://api.openai.com/v1").rstrip("/"),
+        vision_reasoning_effort=os.getenv("VISION_REASONING_EFFORT", "minimal").strip(),
+        camera_index=int(os.getenv("CAMERA_INDEX", "0")),
+        frame_width=int(os.getenv("FRAME_WIDTH", "960")),
+        frame_jpeg_quality=int(os.getenv("FRAME_JPEG_QUALITY", "80")),
+        frame_interval_seconds=float(os.getenv("FRAME_INTERVAL_SECONDS", "2.0")),
+        request_timeout_seconds=float(os.getenv("REQUEST_TIMEOUT_SECONDS", "25.0")),
+        max_script_chars=int(os.getenv("MAX_SCRIPT_CHARS", "140")),
+        stream_min_chars=int(os.getenv("STREAM_MIN_CHARS", "24")),
+        stream_chunk_soft_limit=int(os.getenv("STREAM_CHUNK_SOFT_LIMIT", "90")),
+        show_preview=_as_bool(os.getenv("SHOW_PREVIEW", "true"), True),
+        window_name=os.getenv("WINDOW_NAME", "Philo Real-Time LLM").strip(),
+        persona_name=os.getenv("PERSONA_NAME", "Little Witness").strip(),
+        persona_style=os.getenv("PERSONA_STYLE", "tragic-theatrical").strip(),
+        enable_scene_log=_as_bool(os.getenv("ENABLE_SCENE_LOG", "true"), True),
+        vibevoice_ws_base=os.getenv("VIBEVOICE_WS_BASE", "ws://127.0.0.1:3000").rstrip("/"),
+        vibevoice_voice=os.getenv("VIBEVOICE_VOICE", "").strip(),
+        vibevoice_cfg=float(os.getenv("VIBEVOICE_CFG", "1.5")),
+        vibevoice_steps=int(os.getenv("VIBEVOICE_STEPS", "5")),
+        vibevoice_sample_rate=int(os.getenv("VIBEVOICE_SAMPLE_RATE", "24000")),
+        audio_output_device=os.getenv("AUDIO_OUTPUT_DEVICE", "").strip(),
+    )
