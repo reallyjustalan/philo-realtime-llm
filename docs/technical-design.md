@@ -67,7 +67,8 @@ The chosen framework is a **Python async service**, not a web app. Reasons:
 The system does not stream every video frame to the model. Instead it:
 
 - samples every `FRAME_INTERVAL_SECONDS`,
-- sends one compressed frame,
+- keeps a rolling buffer of the most recent `VISION_FRAME_BUFFER_SIZE` sampled frames,
+- sends that short sequence of compressed frames together,
 - requests one short utterance,
 - streams the utterance back token-by-token,
 - and starts speaking before the full line has completed.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections import deque
 
 import cv2
 
@@ -50,6 +51,7 @@ async def _run_loop(settings: Settings) -> None:
     latest_line = ""
     latest_mode = "idle"
     latest_audience_line = ""
+    frame_buffer: deque[str] = deque(maxlen=settings.vision_frame_buffer_size)
 
     if settings.stt_enabled:
         try:
@@ -73,26 +75,31 @@ async def _run_loop(settings: Settings) -> None:
             now = time.monotonic()
 
             if now - last_tick >= settings.frame_interval_seconds:
-                voice_session = speaker.start_session()
-
-                def on_line_delta(delta: str) -> None:
-                    voice_session.submit_text(delta)
-
-                result = await asyncio.to_thread(
-                    vision.stream_describe_and_script,
-                    captured.jpeg_b64,
-                    memory,
-                    on_line_delta,
-                )
-                voice_session.finish()
-
-                latest_line = result.line
-                latest_mode = result.mode
-                memory.add(result.scene_summary, result.mode, result.line)
+                frame_buffer.append(captured.jpeg_b64)
                 last_tick = now
+                if len(frame_buffer) >= settings.vision_frame_buffer_size:
+                    voice_session = speaker.start_session()
 
-                if settings.enable_scene_log:
-                    print(f"[{result.mode}] {result.scene_summary} -> {result.line}")
+                    def on_line_delta(delta: str) -> None:
+                        voice_session.submit_text(delta)
+
+                    result = await asyncio.to_thread(
+                        vision.stream_describe_and_script,
+                        list(frame_buffer),
+                        memory,
+                        on_line_delta,
+                    )
+                    voice_session.finish()
+
+                    latest_line = result.line
+                    latest_mode = result.mode
+                    memory.add(result.scene_summary, result.mode, result.line)
+
+                    if settings.enable_scene_log:
+                        print(
+                            f"[{result.mode}] buffered {len(frame_buffer)} frames | "
+                            f"{result.scene_summary} -> {result.line}"
+                        )
 
             if settings.show_preview:
                 preview = captured.preview

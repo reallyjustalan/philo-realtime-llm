@@ -105,6 +105,7 @@ STT_MODEL=gpt-4o-mini-transcribe
 MICROPHONE_INPUT_DEVICE=
 CAMERA_INDEX=0
 FRAME_INTERVAL_SECONDS=2.0
+VISION_FRAME_BUFFER_SIZE=3
 MAX_SCRIPT_CHARS=140
 VIBEVOICE_WS_BASE=ws://127.0.0.1:3000
 VIBEVOICE_VOICE=
@@ -129,6 +130,7 @@ This distinction matters for the course context: the project studies the appeara
 - `gpt-5-mini` is the default vision model because it is current, image-capable, and suitable for a low-latency scripted loop.
 - `gpt-4o-mini-transcribe` is the default speech-to-text model for short conversational audience input.
 - The vision layer uses streamed Responses output so speech can begin before the full line is complete.
+- `VISION_FRAME_BUFFER_SIZE` controls how many sampled frames are grouped into one vision request before the toy replies.
 - The TTS layer targets the custom `philo-vibevoice-service`, which wraps `VibeVoice-Realtime-0.5B` for incremental text sessions.
 - Audience speech is folded into the toy's prompt memory so the toy can reply with conversational context instead of only reacting to the image.
 - Prompts are deliberately configurable so you can tune the balance between pleading, provocation, irony, theatricality, and philosophical reflection.

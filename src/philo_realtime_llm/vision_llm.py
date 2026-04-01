@@ -81,11 +81,19 @@ class VisionLLMClient:
 
     def stream_describe_and_script(
         self,
-        jpeg_b64: str,
+        jpeg_b64_frames: list[str],
         memory: RollingMemory,
         on_line_delta: Callable[[str], None],
     ) -> VisionResponse:
         parser = _StreamingEnvelopeParser(self._settings.max_script_chars)
+        user_content = [{"type": "input_text", "text": build_user_prompt(memory, len(jpeg_b64_frames))}]
+        for jpeg_b64 in jpeg_b64_frames:
+            user_content.append(
+                {
+                    "type": "input_image",
+                    "image_url": f"data:image/jpeg;base64,{jpeg_b64}",
+                }
+            )
 
         with self._client.responses.stream(
             model=self._settings.vision_model,
@@ -97,13 +105,7 @@ class VisionLLMClient:
                 },
                 {
                     "role": "user",
-                    "content": [
-                        {"type": "input_text", "text": build_user_prompt(memory)},
-                        {
-                            "type": "input_image",
-                            "image_url": f"data:image/jpeg;base64,{jpeg_b64}",
-                        },
-                    ],
+                    "content": user_content,
                 },
             ],
         ) as stream:

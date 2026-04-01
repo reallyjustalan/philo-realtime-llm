@@ -21,6 +21,8 @@ def build_system_prompt(settings: Settings) -> str:
 
         Desired behavior:
         - React specifically to what is visible now.
+        - When several frames are attached, treat them as a short sequence in time, not unrelated stills.
+        - Let small changes across frames accumulate before you speak.
         - If there is recent audience speech, you may answer or twist it from the toy's perspective.
         - If a tool, looming hand, or threatening gesture is visible, anticipate possible impact.
         - If the scene appears calm, speak with tension, baiting, or fragile self-awareness.
@@ -48,7 +50,7 @@ def build_system_prompt(settings: Settings) -> str:
     ).strip()
 
 
-def build_user_prompt(memory: RollingMemory) -> str:
+def build_user_prompt(memory: RollingMemory, attached_frame_count: int) -> str:
     continuity = memory.continuity_state()
     continuity_lines = "\n".join(f"- {item}" for item in continuity.event_log) or "- No prior events."
     return dedent(
@@ -75,9 +77,13 @@ def build_user_prompt(memory: RollingMemory) -> str:
         Recent audience utterances:
         {memory.render_audience()}
 
-        Respond with the next spoken line based on the attached webcam frame.
+        The attached webcam images are ordered oldest to newest.
+        Number of attached frames: {attached_frame_count}
+
+        Respond with the next spoken line based on the attached webcam frame sequence.
         Prioritize immediacy, concreteness, and emotional continuity.
         Let earlier events shape the current line; if prior threat or impact exists, the toy should remember it.
+        If multiple frames show a buildup, speak from the buildup rather than only the final still.
         If the audience has just spoken, you may reply to them directly while still grounding the line in the current scene.
         Keep the LINE terse enough to sound natural when spoken instantly.
         """

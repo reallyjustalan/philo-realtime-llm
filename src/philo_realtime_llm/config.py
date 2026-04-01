@@ -32,6 +32,7 @@ class Settings:
     frame_width: int
     frame_jpeg_quality: int
     frame_interval_seconds: float
+    vision_frame_buffer_size: int
     request_timeout_seconds: float
     max_script_chars: int
     stream_min_chars: int
@@ -51,6 +52,7 @@ class Settings:
 
 def load_settings() -> Settings:
     load_dotenv()
+    vision_frame_buffer_size = max(1, int(os.getenv("VISION_FRAME_BUFFER_SIZE", "3")))
     return Settings(
         vision_api_key=os.getenv("VISION_API_KEY", "").strip(),
         vision_model=os.getenv("VISION_MODEL", "gpt-5-mini").strip(),
@@ -70,6 +72,7 @@ def load_settings() -> Settings:
         frame_width=int(os.getenv("FRAME_WIDTH", "960")),
         frame_jpeg_quality=int(os.getenv("FRAME_JPEG_QUALITY", "80")),
         frame_interval_seconds=float(os.getenv("FRAME_INTERVAL_SECONDS", "2.0")),
+        vision_frame_buffer_size=vision_frame_buffer_size,
         request_timeout_seconds=float(os.getenv("REQUEST_TIMEOUT_SECONDS", "25.0")),
         max_script_chars=int(os.getenv("MAX_SCRIPT_CHARS", "140")),
         stream_min_chars=int(os.getenv("STREAM_MIN_CHARS", "24")),
