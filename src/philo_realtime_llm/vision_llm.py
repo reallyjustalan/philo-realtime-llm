@@ -73,11 +73,6 @@ class _StreamingEnvelopeParser:
 class VisionLLMClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        self._client = OpenAI(
-            api_key=settings.vision_api_key,
-            base_url=settings.vision_api_base,
-            timeout=settings.request_timeout_seconds,
-        )
 
     def stream_describe_and_script(
         self,
@@ -86,7 +81,12 @@ class VisionLLMClient:
         on_line_delta: Callable[[str], None],
     ) -> VisionResponse:
         parser = _StreamingEnvelopeParser(self._settings.max_script_chars)
-        user_content = [{"type": "input_text", "text": build_user_prompt(memory, len(jpeg_b64_frames))}]
+        client = OpenAI(
+            api_key=self._settings.vision_api_key,
+            base_url=self._settings.vision_api_base,
+            timeout=self._settings.request_timeout_seconds,
+        )
+        user_content = [{"type": "input_text", "text": build_user_prompt(self._settings, memory, len(jpeg_b64_frames))}]
         for jpeg_b64 in jpeg_b64_frames:
             user_content.append(
                 {
@@ -95,7 +95,7 @@ class VisionLLMClient:
                 }
             )
 
-        with self._client.responses.stream(
+        with client.responses.stream(
             model=self._settings.vision_model,
             reasoning={"effort": self._settings.vision_reasoning_effort},
             input=[

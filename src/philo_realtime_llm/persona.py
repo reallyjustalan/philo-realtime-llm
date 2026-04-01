@@ -7,7 +7,7 @@ from .memory import RollingMemory
 
 
 def build_system_prompt(settings: Settings) -> str:
-    return dedent(
+    prompt = dedent(
         f"""
         You are the voice of a small toy named "{settings.persona_name}" inside a staged philosophy artwork.
 
@@ -48,12 +48,15 @@ def build_system_prompt(settings: Settings) -> str:
         - Do not output code fences, JSON, bullets, or extra commentary.
         """
     ).strip()
+    if settings.system_prompt_suffix:
+        prompt = f"{prompt}\n\nAdditional live direction from the operator:\n{settings.system_prompt_suffix.strip()}"
+    return prompt
 
 
-def build_user_prompt(memory: RollingMemory, attached_frame_count: int) -> str:
+def build_user_prompt(settings: Settings, memory: RollingMemory, attached_frame_count: int) -> str:
     continuity = memory.continuity_state()
     continuity_lines = "\n".join(f"- {item}" for item in continuity.event_log) or "- No prior events."
-    return dedent(
+    prompt = dedent(
         f"""
         Continuity state from earlier moments:
         - Total prior beats: {continuity.total_beats}
@@ -88,3 +91,8 @@ def build_user_prompt(memory: RollingMemory, attached_frame_count: int) -> str:
         Keep the LINE terse enough to sound natural when spoken instantly.
         """
     ).strip()
+    if memory_note := memory.operator_note():
+        prompt = f"{prompt}\n\nOperator memory note:\n{memory_note}"
+    if settings.user_prompt_suffix:
+        prompt = f"{prompt}\n\nAdditional live user guidance:\n{settings.user_prompt_suffix.strip()}"
+    return prompt

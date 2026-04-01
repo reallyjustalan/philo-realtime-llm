@@ -22,13 +22,13 @@ class TranscriptEvent:
 class OpenAITranscriber:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        self._client = OpenAI(
-            api_key=settings.vision_api_key,
-            base_url=settings.vision_api_base,
-            timeout=settings.request_timeout_seconds,
-        )
 
     def transcribe_pcm16(self, samples: np.ndarray) -> str:
+        client = OpenAI(
+            api_key=self._settings.audio_api_key,
+            base_url=self._settings.audio_api_base,
+            timeout=self._settings.request_timeout_seconds,
+        )
         audio = samples.astype(np.int16, copy=False)
         wav_bytes = self._encode_wav(audio)
         file_obj = io.BytesIO(wav_bytes)
@@ -41,7 +41,7 @@ class OpenAITranscriber:
         if self._settings.stt_language:
             kwargs["language"] = self._settings.stt_language
 
-        result = self._client.audio.transcriptions.create(**kwargs)
+        result = client.audio.transcriptions.create(**kwargs)
         text = getattr(result, "text", "")
         return str(text).strip()
 
@@ -56,13 +56,16 @@ class OpenAITranscriber:
 
 
 class MicrophoneListener:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, error_callback=None) -> None:
         self._settings = settings
+        self._error_callback = error_callback
         self._audio_queue: queue.Queue[np.ndarray | None] = queue.Queue()
         self._transcript_queue: queue.Queue[TranscriptEvent] = queue.Queue()
         self._stop_event = threading.Event()
         self._stream: sd.InputStream | None = None
         self._worker: threading.Thread | None = None
+        if settings.stt_backend != "openai":
+            raise RuntimeError(f"Unsupported STT backend: {settings.stt_backend}")
         self._transcriber = OpenAITranscriber(settings)
 
     def start(self) -> None:
@@ -137,6 +140,8 @@ class MicrophoneListener:
                 self._transcript_queue.put(TranscriptEvent(text=transcript, energy=energy))
         except Exception as exc:
             print(f"[stt] transcription error: {exc}")
+            if self._error_callback is not None:
+                self._error_callback("stt", str(exc))
 
     def poll_transcripts(self) -> list[TranscriptEvent]:
         events: list[TranscriptEvent] = []

@@ -359,6 +359,15 @@ async def _startup() -> None:
     print("[startup] Direct VibeVoice service ready.")
 
 
+@app.get("/voices")
+async def list_voices() -> dict[str, object]:
+    service: DirectVibeVoiceService = app.state.service
+    return {
+        "voices": list(service.voice_presets.keys()),
+        "default_voice": service.default_voice_key,
+    }
+
+
 @app.websocket("/session")
 async def session_stream(ws: WebSocket) -> None:
     await ws.accept()

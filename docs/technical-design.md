@@ -111,6 +111,15 @@ The system therefore separates:
 - phrase buffering inside the custom VibeVoice session service,
 - and streamed speech playback from VibeVoice.
 
+The app now also supports `openai` and `kokoro` backends behind the same speaker interface. In the current implementation:
+
+- `vibevoice` remains the low-latency streaming option,
+- `openai` sends text to the Audio API and streams back PCM for local playback,
+- `kokoro` buffers the utterance and synthesizes it locally on `finish`,
+- and the dashboard can change the active voice for subsequent turns.
+
+For STT, the microphone remains local, but the default `openai` transcription backend sends finalized mic segments to the Audio API.
+
 ## Safety Boundaries In Code
 
 The persona is constrained to:

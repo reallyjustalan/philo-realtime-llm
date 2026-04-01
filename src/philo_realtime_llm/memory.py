@@ -49,6 +49,7 @@ class RollingMemory:
     def __init__(self, max_entries: int = 8) -> None:
         self._entries: deque[MemoryEntry] = deque(maxlen=max_entries)
         self._audience_lines: deque[str] = deque(maxlen=5)
+        self._operator_note = ""
 
     def add(self, scene: str, mode: str, line: str) -> None:
         combined = f"{scene} {line}".lower()
@@ -91,6 +92,19 @@ class RollingMemory:
         cleaned = " ".join(text.split()).strip()
         if cleaned:
             self._audience_lines.append(cleaned)
+
+    def clear(self) -> None:
+        self._entries.clear()
+        self._audience_lines.clear()
+
+    def clear_audience(self) -> None:
+        self._audience_lines.clear()
+
+    def set_operator_note(self, note: str) -> None:
+        self._operator_note = " ".join(note.split()).strip()
+
+    def operator_note(self) -> str:
+        return self._operator_note
 
     def render_audience(self) -> str:
         if not self._audience_lines:
